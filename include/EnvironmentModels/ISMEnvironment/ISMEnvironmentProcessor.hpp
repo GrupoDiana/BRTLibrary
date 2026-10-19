@@ -139,7 +139,7 @@ namespace BRTEnvironmentModel {
 		 * @return True if the connection was successful
 		 */
 		bool ConnectToListenerModel(std::shared_ptr<BRTListenerModel::CListenerModelBase> _listenerModel) {			
-			bool result = ConnectVirtualSourcesToListenerModel<BRTListenerModel::CListenerModelBase>(_listenerModel);
+			bool result = CVirtualSourceList::ConnectVirtualSourcesToListenerModel<BRTListenerModel::CListenerModelBase>(_listenerModel);
 			if (result) {
 				virtualSourcesConnectedToListener = true;
 			} else {
@@ -191,7 +191,7 @@ namespace BRTEnvironmentModel {
 		void AllEntryPointsAllDataReady() override {			
 			std::lock_guard<std::mutex> l(mutex); // Lock the mutex
 			if (!initialized) {	
-				SET_RESULT(RESULT_ERROR_NOTINITIALIZED, "The SDN environment processor is not initialized");
+				SET_RESULT(RESULT_ERROR_NOTINITIALIZED, "The ISM environment processor is not initialized");
 				return;
 			}					
 			if (!setupDone) { 	
@@ -263,24 +263,21 @@ namespace BRTEnvironmentModel {
 		*/
 		void UpdateCommand() override {
 
-		//	BRTConnectivity::CCommand command = GetLastReceivedCommand();
-		//	if (command.isNull() || command.GetCommand() == "") {
-		//		return;
-		//	}
+			BRTConnectivity::CCommand command = GetLastReceivedCommand();
+			if (command.isNull() || command.GetCommand() == "") {
+				return;
+			}
 
-		//	std::string mySourceID = GetIDEntryPoint("sourceID")->GetData();
-		//	std::string commandSourceID = command.GetStringParameter("sourceID");
-		//	if (mySourceID == commandSourceID) {								
-		//		// Propagete the command to the virtual sources
-		//		for (int i = 0; i < numberOfImageSources; i++) {
-		//			std::string _virtualSourceId = GetBRTVirtualSourceID(i);
-		//			nlohmann::json j;
-		//			j["command"] = command.GetCommand();
-		//			j["sourceID"] = _virtualSourceId;
-		//			brtManager->ExecuteCommand(j.dump());
-		//		}
-		//		ResetWaveguideBuffers();
-		//	}				
+			std::string mySourceID = GetIDEntryPoint("sourceID")->GetData();
+			std::string commandSourceID = command.GetStringParameter("sourceID");
+			if (mySourceID != commandSourceID) {
+				return;
+			}
+
+			// Check overall commands
+			if (command.GetCommand() == BRTConnectivity::CCommandList::COMMAND_SOURCE_STOP) {
+				ResetProcessBuffers();
+			}			
 		}
 		
 
@@ -308,7 +305,7 @@ namespace BRTEnvironmentModel {
 			virtualSourcePositions = std::vector<Common::CTransform>(numberOfImageSources);
 			
 			CreateBRTVirtualSources();	
-			SyncAllVirtualSourcesToModel();						
+			//SyncAllVirtualSourcesToModel();						
 		}
 			
 		/**
@@ -358,7 +355,7 @@ namespace BRTEnvironmentModel {
 		 */
 		void CreateBRTVirtualSources() {			
 			for (int i = 0; i < numberOfImageSources; i++) {
-				CreateVirtualSource(GetBRTVirtualSourceID(i), originalSourceID);
+				CVirtualSourceList::CreateVirtualSource(GetBRTVirtualSourceID(i), originalSourceID);
 			}			
 		}
 		
@@ -367,7 +364,7 @@ namespace BRTEnvironmentModel {
 		 */
 		void RemoveBRTVirtualSources() {			
 			for (int i = 0; i < numberOfImageSources; i++) {
-				RemoveVirtualSource(GetBRTVirtualSourceID(i));
+				CVirtualSourceList::RemoveVirtualSource(GetBRTVirtualSourceID(i));
 			}
 		}
 
@@ -392,9 +389,9 @@ namespace BRTEnvironmentModel {
 			if (muteReverbPath) {
 				std::fill(virtualSourceBuffers[index].begin(), virtualSourceBuffers[index].end(), 0);				
 			}						
-			SetVirtualSourcePosition(GetBRTVirtualSourceID(index), virtualSourcePositions[index]);						
+			CVirtualSourceList::SetVirtualSourcePosition(GetBRTVirtualSourceID(index), virtualSourcePositions[index]);						
 			virtualSourceBuffers[index].ApplyGain(gain);
-			SetVirtualSourceBuffer(GetBRTVirtualSourceID(index), virtualSourceBuffers[index]);
+			CVirtualSourceList::PropagateVirtualSource(GetBRTVirtualSourceID(index), virtualSourceBuffers[index]);
 		}
 		
 		/**

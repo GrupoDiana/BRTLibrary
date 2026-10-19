@@ -88,44 +88,47 @@ namespace BRTSourceModel {
 		 * @brief Update method of the Source directivity model
 		 * @param _entryPointID ID of the entry ponint to do the update
 		*/
-		void Update(std::string _entryPointID) override {
+		void ProcessInputSamples() override {
 			std::lock_guard<std::mutex> l(mutex);
 
-			if (_entryPointID == "samples") {
-
-				CMonoBuffer<float> outBuffer;
-				CMonoBuffer<float> inBuffer = GetBuffer();
-				Common::CTransform sourcePosition = GetSourceTransform();
-				Common::CTransform listenerPosition = GetPositionEntryPoint("listenerPosition")->GetData();
-				if (inBuffer.size() != 0) {
-					Process(inBuffer, outBuffer, sourcePosition, listenerPosition, sourceDirectivity);
-					SendData(outBuffer);
-				}
+			CMonoBuffer<float> outBuffer;
+			const CMonoBuffer<float> & inBuffer = GetBuffer();
+			Common::CTransform sourcePosition = GetSourceTransform();
+			Common::CTransform listenerPosition = GetPositionEntryPoint("listenerPosition")->GetData();
+			if (inBuffer.size() != 0) {
+				Process(inBuffer, outBuffer, sourcePosition, listenerPosition, sourceDirectivity);
+				SetOutputBuffer(outBuffer);
+				PropagateBuffer();
 			}
 		}
 
 		/**
 		* @brief Implementation of the virtual method for processing the received commands
 		* The SourceModelBase class already handles the common commands. Here you have to manage the specific ones.
-		*/
-		void UpdateCommandSource() override {			
-			BRTConnectivity::CCommand command = GetLastReceivedCommand();
+		*/		
+		void UpdateCommandSource(BRTConnectivity::CCommand & command) override {
+			const std::string commandName = command.GetCommand();
 
-			// Check overall commands
-			if (command.GetCommand() == BRTConnectivity::CCommandList::COMMAND_OVERALL_STOP) {
-				ResetSourceConvolutionBuffers();				
+			// Global commands apply to every source.
+			if (commandName == BRTConnectivity::CCommandList::COMMAND_OVERALL_STOP) {
+				ResetSourceConvolutionBuffers();
+				return;
 			}
-			// Check source specific commands			
-			if (IsToMySoundSource(command.GetStringParameter("sourceID"))) {				
-				if (command.GetCommand() == BRTConnectivity::CCommandList::COMMAND_SOURCE_STOP) {
-					ResetSourceConvolutionBuffers();
-				} else if (command.GetCommand() == BRTConnectivity::CCommandList::COMMAND_SOURCE_ENABLE_DIRECTIVITY) {
-					if (command.GetBoolParameter("enable")) {
-						EnableSourceDirectionality();
-					} else {
-						DisableSourceDirectionality();
-					}
-				} 
+
+			// Source-specific commands only apply to their target.
+			if (!IsToMySoundSource(command.GetStringParameter("sourceID"))) {
+				return;
+			}
+
+			if (commandName == BRTConnectivity::CCommandList::COMMAND_SOURCE_STOP) {
+				ResetSourceConvolutionBuffers();
+			} else if (
+				commandName == BRTConnectivity::CCommandList::COMMAND_SOURCE_ENABLE_DIRECTIVITY) {
+				if (command.GetBoolParameter("enable")) {
+					EnableSourceDirectionality();
+				} else {
+					DisableSourceDirectionality();
+				}
 			}
 		}
 
