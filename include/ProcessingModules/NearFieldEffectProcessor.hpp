@@ -32,10 +32,11 @@
 
 
 namespace BRTProcessing {
-class CNearFieldEffectProcessor : public BRTConnectivity::CBRTConnectivity/*, public BRTProcessing::CBilateralSOSFilter*/ {
+class CNearFieldEffectProcessor : public BRTConnectivity::CBRTConnectivity {
 		
     public:
-		CNearFieldEffectProcessor() {
+	CNearFieldEffectProcessor()	: enableCrossfading { true }
+	{
             CreateSamplesEntryPoint("leftEar");
 			CreateSamplesEntryPoint("rightEar");
 
@@ -82,6 +83,13 @@ class CNearFieldEffectProcessor : public BRTConnectivity::CBRTConnectivity/*, pu
 			spatiallyOrientedSOSFilter.ResetBuffers();
 		}
 
+		void EnableCrossfading() { 
+			enableCrossfading = true;
+		}
+
+		void DisableCrossfading() { enableCrossfading = false; }
+
+		bool IsCrossfadingEnabled() const { return enableCrossfading; }
 		      
     private:
 		/**
@@ -94,15 +102,14 @@ class CNearFieldEffectProcessor : public BRTConnectivity::CBRTConnectivity/*, pu
 			CMonoBuffer<float> rightBuffer = GetSamplesEntryPoint("rightEar")->GetData();
 
 			Common::CTransform sourcePosition = GetPositionEntryPoint("sourcePosition")->GetData();
-			Common::CTransform listenerPosition = GetPositionEntryPoint("listenerPosition")->GetData();												
-			//std::weak_ptr<BRTServices::CServicesBase> listenerNFCFilters = GetILDPtrEntryPoint("listenerILD")->GetData();
+			Common::CTransform listenerPosition = GetPositionEntryPoint("listenerPosition")->GetData();															
 			std::weak_ptr<BRTServices::CServicesBase> listenerNFCFilters = GetServicePtrEntryPoint("listenerILD")->GetData();
 				
 			if (leftBuffer.size() != 0  || rightBuffer.size() !=0)  {
 				CMonoBuffer<float> outLeftBuffer;
 				CMonoBuffer<float> outRightBuffer;				
-				spatiallyOrientedSOSFilter.ProcessByInterauralAzimuth(Common::T_ear::LEFT, leftBuffer, outLeftBuffer, sourcePosition, listenerPosition, Common::T_ear::LEFT, listenerNFCFilters);
-				spatiallyOrientedSOSFilter.ProcessByInterauralAzimuth(Common::T_ear::RIGHT, rightBuffer, outRightBuffer, sourcePosition, listenerPosition, Common::T_ear::RIGHT, listenerNFCFilters);
+				spatiallyOrientedSOSFilter.ProcessByInterauralAzimuth(Common::T_ear::LEFT, leftBuffer, outLeftBuffer, sourcePosition, listenerPosition, Common::T_ear::LEFT, listenerNFCFilters, enableCrossfading);
+				spatiallyOrientedSOSFilter.ProcessByInterauralAzimuth(Common::T_ear::RIGHT, rightBuffer, outRightBuffer, sourcePosition, listenerPosition, Common::T_ear::RIGHT, listenerNFCFilters, enableCrossfading);
 
 				GetSamplesExitPoint("leftEar")->sendData(outLeftBuffer);
 				GetSamplesExitPoint("rightEar")->sendData(outRightBuffer);
@@ -117,8 +124,7 @@ class CNearFieldEffectProcessor : public BRTConnectivity::CBRTConnectivity/*, pu
 			
 			
 			if (IsToMySoundSource(command.GetStringParameter("sourceID"))) {
-				if (command.GetCommand() == BRTConnectivity::CCommandList::COMMAND_SOURCE_STOP) {
-					//ResetProcessBuffers();
+				if (command.GetCommand() == BRTConnectivity::CCommandList::COMMAND_SOURCE_STOP) {					
 					spatiallyOrientedSOSFilter.ResetBuffers();
 				}
 			}
@@ -145,6 +151,8 @@ class CNearFieldEffectProcessor : public BRTConnectivity::CBRTConnectivity/*, pu
 
 		mutable std::mutex mutex;
 		BRTFilters::CSpatiallyOrientedSOSFilter spatiallyOrientedSOSFilter;
+
+		bool enableCrossfading;		
     };
 }
 #endif

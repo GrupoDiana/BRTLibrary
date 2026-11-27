@@ -117,6 +117,10 @@ namespace BRTListenerModel {
 		virtual void DisableNearFieldEffect() {};
 		virtual bool IsNearFieldEffectEnabled() { return false; }
 		
+		virtual void EnableNearFieldCrossfade() { };
+		virtual void DisableNearFieldCrossfade() { };
+		virtual bool IsNearFieldCrossfadeEnabled() { return false; }
+
 		virtual void EnableSpatialization() {};
 		virtual void DisableSpatialization() {};
 		virtual bool IsSpatializationEnabled() { return false; }

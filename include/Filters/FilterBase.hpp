@@ -78,7 +78,8 @@ namespace BRTFilters {
 
 		virtual void ProcessByInterauralAzimuth(const int & _channel, const CMonoBuffer<float> & _inBuffer, CMonoBuffer<float> & outBuffer
 			, const Common::CTransform & sourceTransform, const Common::CTransform & listenerTransform
-			, const Common::T_ear _ear, std::weak_ptr<BRTServices::CServicesBase> & _irTableWeakPtr) { }
+			, const Common::T_ear _ear, std::weak_ptr<BRTServices::CServicesBase> & _irTableWeakPtr
+			, bool _enableCrossfading) { }
 
 		virtual void ResetBuffers() { }
 

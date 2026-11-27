@@ -85,7 +85,7 @@ namespace BRTProcessing {
 		 * @param _channel channel number
 		 * @param _coefficients vector of coefficients for the channel
 		 */
-		bool SetCoefficients(const int & _channel, const std::vector<float>& _coefficients)  {
+		bool SetCoefficients(const int & _channel, const std::vector<float> & _coefficients, bool _crossfadingEnabled = true) {
 			if (!initialized) return false;			
 
 			if (_channel < 0 || _channel >= numberOfChannels) {
@@ -97,7 +97,7 @@ namespace BRTProcessing {
 				SET_RESULT(RESULT_ERROR_BADSIZE, "The number of coefficients is not correct in BRTProcessing::CMultichanneBiquadFilterChain");
 				return false;
 			}
-			SetCoefficients(biquadChainTable[_channel], _coefficients); //Set  coefficients		
+			SetCoefficients(biquadChainTable[_channel], _coefficients, _crossfadingEnabled); //Set  coefficients		
 			return true;
 		}
 		
@@ -166,15 +166,16 @@ namespace BRTProcessing {
 		 * @brief Set the coefficients of the filter
 		 * @param _filter filter to set the coefficients
 		 * @param cofficients vector of coefficients
+		 * @param _crossfadingEnabled flag to enable crossfading
 		 */	
-		void SetCoefficients(BRTProcessing::CBiquadFilterChain & _filter, const std::vector<float> & cofficients) {
+		void SetCoefficients(BRTProcessing::CBiquadFilterChain & _filter, const std::vector<float> & cofficients, bool _crossfadingEnabled = true) {
 
 			BRTProcessing::TFiltersChainCoefficients filterCoeficientsVector;
 			for (int i = 0; i < numberOfCoefficientsPerChannel; i += NUMBER_OF_COEFFICIENTS_IN_BIQUAD_SECTION) {
 				std::vector<float> stage(cofficients.begin() + i, cofficients.begin() + i + NUMBER_OF_COEFFICIENTS_IN_BIQUAD_SECTION);
 				filterCoeficientsVector.push_back(stage);
 			}
-			_filter.SetFromCoefficientsVector(filterCoeficientsVector);
+			_filter.SetFromCoefficientsVector(filterCoeficientsVector, _crossfadingEnabled);
 		}
 
 		///////////////////////

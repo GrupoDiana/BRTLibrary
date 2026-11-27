@@ -64,7 +64,14 @@ namespace BRTListenerModel {
 			 * @param enableInterpolation Interpolation state
 			 * @param enableNearFieldEffect Nearfield state
 			*/
-			void SetConfiguration(bool enableSpatialization, bool enableInterpolation, bool enableNearFieldEffect, bool enableITD, bool enableParallaxCorrection) {
+			void SetConfiguration(
+				bool enableSpatialization
+				, bool enableInterpolation
+				, bool enableNearFieldEffect
+				, bool enableITD
+				, bool enableParallaxCorrection
+				, bool enableNearFieldCrossfade) {
+
 				if (enableSpatialization) { binauralConvolverProcessor->EnableSpatialization(); }
 				else { binauralConvolverProcessor->DisableSpatialization(); }
 
@@ -82,6 +89,10 @@ namespace BRTListenerModel {
 
 				if (enableParallaxCorrection) {binauralConvolverProcessor->EnableParallaxCorrection();}
 				else {binauralConvolverProcessor->DisableParallaxCorrection();}
+
+				if (enableNearFieldCrossfade) { nearFieldEffectProcessor->EnableCrossfading(); } 
+				else {nearFieldEffectProcessor->DisableCrossfading();
+				}
 			}
 
 			/**
@@ -119,6 +130,7 @@ namespace BRTListenerModel {
 			, enableSpatialization{ true }
 			, enableInterpolation{ true }
 			, enableNearFieldEffect{ false }
+			, enableNearFieldCrossfade {true}
 			, enableParallaxCorrection{ true }
 			, enableITDSimulation{ true }  {
 			
@@ -322,6 +334,18 @@ namespace BRTListenerModel {
 		*   \eh Nothing is reported to the error handler.
 		*/
 		bool IsNearFieldEffectEnabled() override { return enableNearFieldEffect; }
+
+		void EnableNearFieldCrossfade() override {
+			enableNearFieldCrossfade = true;
+			SetConfigurationInALLSourcesProcessors();
+		}
+
+		void DisableNearFieldCrossfade() override {
+			enableNearFieldCrossfade = false;
+			SetConfigurationInALLSourcesProcessors();
+		}
+
+		bool IsNearFieldCrossfadeEnabled() override { return enableNearFieldCrossfade; }
 
 		/**
 		 * @brief Enable ITD simulation
@@ -556,8 +580,8 @@ namespace BRTListenerModel {
 		 * @brief Update configuration just in one source processor
 		 * @param sourceProcessor 
 		*/
-		void SetSourceProcessorsConfiguration(CSourceProcessors& sourceProcessor) {			
-			sourceProcessor.SetConfiguration(enableSpatialization, enableInterpolation, enableNearFieldEffect, enableITDSimulation, enableParallaxCorrection);
+		void SetSourceProcessorsConfiguration(CSourceProcessors& sourceProcessor) {						
+			sourceProcessor.SetConfiguration(enableSpatialization, enableInterpolation, enableNearFieldEffect, enableITDSimulation, enableParallaxCorrection, enableNearFieldCrossfade);
 		}
 
 		
@@ -667,6 +691,7 @@ namespace BRTListenerModel {
 		bool enableSpatialization;		// Flags for independent control of processes
 		bool enableInterpolation;		// Enables/Disables the interpolation on run time
 		bool enableNearFieldEffect;     // Enables/Disables the Near Field Effect
+		bool enableNearFieldCrossfade; // Enables/Disables the Near Field Effect crossfade
 		bool enableParallaxCorrection;	// Enable parallax correction
 		bool enableITDSimulation;		// Enable ITD simulation 
 

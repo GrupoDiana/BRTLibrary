@@ -153,8 +153,9 @@ namespace BRTFilters {
 		 * @param listenerTransform 
 		 * @param _ear 
 		 * @param _SOSFilterWeakPtr 
+		 * @param _crossfadingEnabled 
 		 */
-		void ProcessByInterauralAzimuth(const int & _channel, const CMonoBuffer<float> & _inBuffer, CMonoBuffer<float> & outBuffer, const Common::CTransform & sourceTransform, const Common::CTransform & listenerTransform, const Common::T_ear _ear, std::weak_ptr<BRTServices::CServicesBase> & _SOSFilterWeakPtr) override
+		void ProcessByInterauralAzimuth(const int & _channel, const CMonoBuffer<float> & _inBuffer, CMonoBuffer<float> & outBuffer, const Common::CTransform & sourceTransform, const Common::CTransform & listenerTransform, const Common::T_ear _ear, std::weak_ptr<BRTServices::CServicesBase> & _SOSFilterWeakPtr, bool _crossfadingEnabled = true) override
 		{			
 			// Check process flag
 			if (!enable) { 
@@ -186,10 +187,10 @@ namespace BRTFilters {
 
 			float interauralAzimuth = Common::CSourceListenerRelativePositionCalculation::CalculateInterauralAzimuth(sourceTransform, listenerTransform);
 
-			//Get coefficients from the ILD table			
+			//Get coefficients from the Filter table			
 			std::vector<float> coefficients = _SOSFilterPtr->GetSOSCoefficients_SpatiallyOriented(interauralAzimuth, 0, distance, _ear);
 												
-			BRTProcessing::CMultichannelBiquadFilterChain::SetCoefficients(_channel, coefficients); //Set coefficients						
+			BRTProcessing::CMultichannelBiquadFilterChain::SetCoefficients(_channel, coefficients, _crossfadingEnabled); //Set coefficients						
 			BRTProcessing::CMultichannelBiquadFilterChain::Process(_channel, _inBuffer, outBuffer); // Process the signal
 		}
 
