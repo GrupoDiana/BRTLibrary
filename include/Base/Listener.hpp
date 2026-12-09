@@ -567,6 +567,35 @@ namespace BRTBase {
 			return false;
 		}
 
+
+		/**
+		 * @brief Enable near field effect crossfading in the listener model if it is supported
+		 */
+		void EnableNearFieldEffectCrossfading() {
+			for (auto & it : listenerModelsConnected) {
+				if (it->GetListenerModelCharacteristics().SupportNearFieldCompensation()) {
+					it->EnableNearFieldCrossfade();
+				}
+			}
+		}
+
+		void DisableNearFieldEffectCrossfading() {
+			for (auto & it : listenerModelsConnected) {
+				if (it->GetListenerModelCharacteristics().SupportNearFieldCompensation()) {
+					it->DisableNearFieldCrossfade();
+				}
+			}
+		}
+
+		bool IsNearFieldEffectCrossfadingEnabled() {
+			for (auto & it : listenerModelsConnected) {
+				if (it->GetListenerModelCharacteristics().SupportNearFieldCompensation()) {
+					return it->IsNearFieldCrossfadeEnabled();
+				}
+			}
+			return false;
+		}
+
 		/**
 		 * @brief Enable parallax correction in the listener model if it is supported
 		 */
