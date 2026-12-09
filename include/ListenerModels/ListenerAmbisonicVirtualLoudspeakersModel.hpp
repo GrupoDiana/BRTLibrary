@@ -193,7 +193,7 @@ namespace BRTListenerModel {
 		/** \brief Remove the HRTF of thelistener
 		*   \eh Nothing is reported to the error handler.
 		*/
-		void RemoveNearFierldCompensationFilters() override {
+		void RemoveNearFieldCompensationFilters() override {
 			listenerNFCFilters = std::make_shared<BRTServices::CSphericalSOSTable>();	// empty HRTF			
 		}
 

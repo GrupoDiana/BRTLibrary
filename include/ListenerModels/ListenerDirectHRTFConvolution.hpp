@@ -224,7 +224,7 @@ namespace BRTListenerModel {
 		/** \brief Remove the Near field compesation of this listener model
 		*   \eh Nothing is reported to the error handler.
 		*/
-		void RemoveNearFierldCompensationFilters() override {
+		void RemoveNearFieldCompensationFilters() override {
 			listenerNFCFilters = nullptr;
 		}
 		

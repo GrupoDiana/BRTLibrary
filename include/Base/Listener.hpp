@@ -428,7 +428,7 @@ namespace BRTBase {
 		void RemoveNearFierldCompensationFilters() {
 			for (auto& _listenerModel : listenerModelsConnected) {
 				if (_listenerModel->GetListenerModelCharacteristics().SupportNearFieldCompensation()) {
-					_listenerModel->RemoveNearFierldCompensationFilters();
+					_listenerModel->RemoveNearFieldCompensationFilters();
 				}
 			}
 		}
