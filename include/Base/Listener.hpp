@@ -458,10 +458,10 @@ namespace BRTBase {
 		/** \brief Remove the HRTF of thelistener
 		*   \eh Nothing is reported to the error handler.
 		*/
-		void RemoveNearFierldCompensationFilters() {
+		void RemoveNearFieldCompensationFilters() {
 			for (auto& _listenerModel : listenerModelsConnected) {
 				if (_listenerModel->GetListenerModelCharacteristics().SupportNearFieldCompensation()) {
-					_listenerModel->RemoveNearFierldCompensationFilters();
+					_listenerModel->RemoveNearFieldCompensationFilters();
 				}
 			}
 		}

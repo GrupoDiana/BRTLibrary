@@ -103,7 +103,7 @@ namespace BRTListenerModel {
 
 		virtual bool SetNearFieldCompensationFilters(std::shared_ptr< BRTServices::CSphericalSOSTable > _listenerILD) { return false; };
 		virtual std::shared_ptr < BRTServices::CSphericalSOSTable> GetNearFieldCompensationFilters() const { return nullptr; }
-		virtual void RemoveNearFierldCompensationFilters() {};
+		virtual void RemoveNearFieldCompensationFilters() {};
 				
 		virtual bool SetHRBRIR(std::shared_ptr<BRTServices::CServicesBase> _listenerBRIR) { return false; };		        
 		virtual std::shared_ptr<BRTServices::CServicesBase> GetHRBRIR() const { return nullptr; };		

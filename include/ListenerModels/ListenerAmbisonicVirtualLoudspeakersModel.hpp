@@ -226,7 +226,7 @@ namespace BRTListenerModel {
 		/** \brief Remove the HRTF of thelistener
 		*   \eh Nothing is reported to the error handler.
 		*/
-		void RemoveNearFierldCompensationFilters() override {
+		void RemoveNearFieldCompensationFilters() override {
 			brtManager->ExecuteResourceUpdate(
 				[this]() -> bool {
 					{
