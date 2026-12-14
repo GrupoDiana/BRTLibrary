@@ -47,12 +47,15 @@ namespace BRTReaders {
 		{
 			switch (e)
 			{
+			case TSofaConvention::none:						return "none";
 			case TSofaConvention::SimpleFreeFieldHRIR:		return "SimpleFreeFieldHRIR";
 			case TSofaConvention::SimpleFreeFieldHRSOS:		return "SimpleFreeFieldHRSOS";
 			case TSofaConvention::SourceDirectivityFIR:		return "SourceDirectivityFIR";
 			case TSofaConvention::SingleRoomMIMOSRIR:		return "SingleRoomMIMOSRIR";
 			case TSofaConvention::GeneralFIR:				return "GeneralFIR";
-			}
+			default:
+				return "none";
+			}			
 		}		
 
 		CLibMySOFALoader(const std::string& sofaFile) : error{ -1 } {
