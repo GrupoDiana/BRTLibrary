@@ -371,9 +371,9 @@ namespace Common {
 		}
 
 		/// Calculate the distance in samples
-		size_t CalculateDistanceInSamples(float sampleRate, float soundSpeed, float distanceInMeters) {
+		int CalculateDistanceInSamples(float sampleRate, float soundSpeed, float distanceInMeters) {
 			double delaySeconds = distanceInMeters / soundSpeed;
-			size_t delaySamples = static_cast<size_t>(std::nearbyint(delaySeconds * sampleRate));
+			int delaySamples = static_cast<int>(std::nearbyint(delaySeconds * sampleRate));
 			return delaySamples;
 		}
 		
