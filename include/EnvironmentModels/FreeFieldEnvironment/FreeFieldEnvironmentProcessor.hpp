@@ -19,13 +19,16 @@
 * 
 * \b Licence: This program is free software, you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 */
-
+#include <mutex>
+#include <string>
+#include <vector>
 #include <memory>
 #include <Common/ErrorHandler.hpp>
 #include <Base/BRTManager.hpp>
 #include <Connectivity/BRTConnectivity.hpp>
 #include <Connectivity/CommandList.hpp>
 #include <EnvironmentModels/FreeFieldEnvironment/FreeFieldEnvironment.hpp>
+#include <EnvironmentModels/VirtualSourceManager.hpp>
 
 #ifndef _C_FREE_FIELD_ENVIRONMENT_PROCESSOR_HPP_
 #define _C_FREE_FIELD_ENVIRONMENT_PROCESSOR_HPP_
