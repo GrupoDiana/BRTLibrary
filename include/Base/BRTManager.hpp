@@ -36,6 +36,7 @@
 #include "ListenerModels/ListenerModelBase.hpp"
 #include "EnvironmentModels/EnvironmentModelBase.hpp"
 #include "BilateralFilterModels/BilateralFilterModelBase.hpp"
+#include "SoundFields/SoundFieldModelBase.hpp"
 #include "third_party_libraries/nlohmann/json.hpp"
 
 namespace BRTEnvironmentModel {
@@ -270,6 +271,29 @@ namespace BRTBase {
 				return true;
 			}
 			return false;
+		}
+
+		template <typename T>
+		std::shared_ptr<T> CreateSoundField(std::string _soundFieldID, unsigned int _ambisonicOrder) {
+			try {
+				if (!setupModeActivated) {
+					SET_RESULT(RESULT_ERROR_NOTALLOWED, "BRT library is not in configuration mode");
+					return nullptr;
+				}
+				auto it = std::find_if(soundFields.begin(), soundFields.end(), [&_soundFieldID](std::shared_ptr<BRTSoundFields::CSoundFieldModelBase> & soundFieldItem) { return soundFieldItem->GetID() == _soundFieldID; });
+				if (it != soundFields.end()) {
+					SET_RESULT(RESULT_ERROR_NOTALLOWED, "A Sound Field with such an ID already exists.");
+					return nullptr;
+				}
+				std::shared_ptr<T> newSoundField(new T(_soundFieldID, _ambisonicOrder));
+				ConnectModulesCommand(newSoundField);
+				soundFields.push_back(newSoundField);
+				SET_RESULT(RESULT_OK, "Sound field model created successfully");
+				return newSoundField;
+			} catch (std::bad_alloc & ba) {
+				ASSERT(false, RESULT_ERROR_BADALLOC, ba.what(), "");
+				return nullptr;
+			}
 		}
 
 		/**
@@ -927,7 +951,7 @@ namespace BRTBase {
 
 		void SetSoundSourceOrientationYPR(const std::string & sourceID, const Common::CVector3 & _orientationYPR) {
 			json j = {
-				{ BRTConnectivity::CCommand::FIELD_CONTENT_COMMAND, BRTConnectivity::CCommandList::COMMAND_SOURCE_SET_ORIENTATION_QUATERNION },
+				{ BRTConnectivity::CCommand::FIELD_CONTENT_COMMAND, BRTConnectivity::CCommandList::COMMAND_SOURCE_SET_ORIENTATION },
 				{ BRTConnectivity::CCommand::FIELD_CONTENT_SOURCE_ID, sourceID },
 				{ BRTConnectivity ::CCommand::FIELD_CONTENT_ORIENTATION_YPR, { _orientationYPR.x, _orientationYPR.y, _orientationYPR.z } }
 			};
@@ -970,6 +994,20 @@ namespace BRTBase {
 
 			ExecuteCommand(j.dump());
 		}
+
+		///////////////////////////
+		// SondField SET/GET METHODs
+		//////////////////////////
+		void SetSoundSoundFieldOrientationYPR(const std::string & soundFieldID, const Common::CVector3 & _orientationYPR) {
+			json j = {
+				{ BRTConnectivity::CCommand::FIELD_CONTENT_COMMAND, BRTConnectivity::CCommandList::COMMAND_SOUNDFIELD_SET_ORIENTATION },
+				{ BRTConnectivity::CCommand::FIELD_CONTENT_SOURCE_ID, soundFieldID },
+				{ BRTConnectivity ::CCommand::FIELD_CONTENT_ORIENTATION_YPR, { _orientationYPR.x, _orientationYPR.y, _orientationYPR.z } }
+			};
+
+			ExecuteCommand(j.dump());
+		}
+
 
 		/////////////////////////////
 		// Listener SET/GET METHODs
@@ -1188,6 +1226,9 @@ namespace BRTBase {
 					(*it)->PropagateSamples();
 				}
 			}
+			for (auto it = soundFields.begin(); it != soundFields.end(); it++) {				
+				(*it)->PropagateSamples();				
+			}
 			for (auto it = listenerModels.begin(); it != listenerModels.end(); it++)
 				(*it)->ProcessModelWithoutInputsSamples();
 		}
@@ -1359,6 +1400,7 @@ namespace BRTBase {
 		std::deque<BRTConnectivity::CCommand> pendingCommands;
 
 		std::vector<std::shared_ptr<BRTSourceModel::CSourceModelBase>> audioSources; // List of audio sources
+		std::vector<std::shared_ptr<BRTSoundFields::CSoundFieldModelBase>> soundFields; // List of sound fields
 		std::vector<std::shared_ptr<CListenerBase>> listeners; // List of listeners
 		std::vector<std::shared_ptr<BRTListenerModel::CListenerModelBase>> listenerModels; // List of listener Models
 		std::vector<std::shared_ptr<BRTEnvironmentModel::CEnviromentModelBase>> environmentModels; // List of virtual sources environments

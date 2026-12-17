@@ -61,6 +61,7 @@ public:
 	static inline const float distanceAttenuationFactorDB = -6.0206f; ///< Default anechoic attenuation with distance, in decibels. log10f(0.5f) * 20.0f
 	static inline const float referenceAttenuationDistance = 1; ///< Reference distance for attenuation by distance in meters
 	static inline const float reverbDistanceAttenuationFactorDB = -3.0f; ///< Default anechoic attenuation with distance, in decibels. log10f(0.7079f) * 20.0f
+	static inline const int maximumAmbisonicOrder = 3;						///< Maximum ambisonic order supported by the system
 
 	CGlobalParameters() = default;
 

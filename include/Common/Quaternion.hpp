@@ -26,8 +26,9 @@
 #ifndef _CQUATERNION_HPP_
 #define _CQUATERNION_HPP_
 
-//#include <Common/Vector3.h>
 #include <iostream>
+#include <Common/vector3.hpp>
+#include <Common/Matrix.hpp>
 
 namespace Common {
 
@@ -269,6 +270,23 @@ namespace Common {
 			CVector3 result = CVector3(rightProduct.x, rightProduct.y, rightProduct.z);
 
 			return result;
+		}
+
+		const CMatrix<float> RotateMatrix() const {
+
+			CVector3 X_axis(1, 0, 0);
+			CVector3 Y_axis(0, 1, 0);
+			CVector3 Z_axis(0, 0, 1);
+
+			CVector3 R_col1 = RotateVector(X_axis);
+			CVector3 R_col2 = RotateVector(Y_axis);
+			CVector3 R_col3 = RotateVector(Z_axis);
+
+			CMatrix<float> R_1(3, 3);
+
+			R_1 = { { R_col1.x, R_col2.x, R_col3.x }, { R_col1.y, R_col2.y, R_col3.y }, { R_col1.z, R_col2.z, R_col3.z } };
+
+			return R_1;
 		}
 
 		//

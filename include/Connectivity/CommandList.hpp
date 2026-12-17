@@ -40,6 +40,13 @@ public:
 	static inline const std::string COMMAND_SOURCE_STOP = "/source/stop";
 	static inline const std::string COMMAND_SOURCE_ENABLE_DIRECTIVITY = "/source/enableDirectivity";
 	
+	//static inline const std::string COMMAND_SOUNDFIELD_SET_LOCATION = "/soundfield/location";
+	static inline const std::string COMMAND_SOUNDFIELD_SET_ORIENTATION = "/soundfield/orientation";
+	static inline const std::string COMMAND_SOUNDFIELD_SET_ORIENTATION_QUATERNION = "/soundfield/orientationQuaternion";
+	static inline const std::string COMMAND_SOUNDFIELD_SET_TRANSFORM = "/soundfield/transform";
+	static inline const std::string COMMAND_SOUNDFIELD_SET_GAIN = "/soundfield/gain";
+	static inline const std::string COMMAND_SOUNDFIELD_STOP = "/soundfield/stop";
+
 	static inline const std::string COMMAND_LISTENER_SET_LOCATION = "/listener/location";
 	static inline const std::string COMMAND_LISTENER_SET_ORIENTATION = "/listener/orientation";
 	static inline const std::string COMMAND_LISTENER_SET_ORIENTATION_QUATERNION = "/listener/orientationQuaternion";

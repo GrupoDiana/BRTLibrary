@@ -39,6 +39,7 @@ namespace BRTConnectivity {
 
 		static inline const std::string FIELD_CONTENT_LISTENER_ID = "listenerID";
 		static inline const std::string FIELD_CONTENT_SOURCE_ID = "sourceID";
+		static inline const std::string FIELD_CONTENT_SOUNDFIELD_ID = "soundFieldID";
 		static inline const std::string FIELD_CONTENT_ENVIRONMENT_ID = "environmentModelID";
 		static inline const std::string FIELD_CONTENT_AMBISONICS_ORDER = "ambisonicsOrder";
 		static inline const std::string FIELD_CONTENT_DISTANCE_ATTENUATION_FACTOR = "distanceAttenuationFactorDB";

@@ -25,7 +25,9 @@
 #include "Common/CommonDefinitions.hpp"
 #include "Common/GlobalParameters.hpp"
 #include "Common/ErrorHandler.hpp"
+#include "Common/Buffer.hpp" 
 #include "Common/EnvelopeDetector.hpp"
+#include "Common/Matrix.hpp"
 
 #include "Connectivity/CommandList.hpp"
 
@@ -55,6 +57,8 @@
 #include "BilateralFilterModels/BilateralFilterModelBase.hpp"
 #include "BilateralFilterModels/SOSBilateralFilterModel.hpp"
 #include "BilateralFilterModels/FIRBilateralFilterModel.hpp"
+
+#include "SoundFields/AmbisonicSoundFieldModel.hpp"
 
 #include "Readers/SofaReader.hpp"
 #include "Readers/OBJReader.hpp"
